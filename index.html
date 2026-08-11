@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>DokiDoki 记账</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ========== 仪表盘 Tab ========== -->
+  <div id="tab-dashboard" class="tab-content active">
+    <!-- 顶部栏：月份 + 模式切换 -->
+    <div class="dashboard-header">
+      <button id="month-picker" class="month-picker">
+        <span id="month-label">2026年8月</span>
+        <span class="arrow">▼</span>
+      </button>
+      <button id="theme-toggle" class="theme-toggle" title="切换深色/浅色模式">🌙</button>
+    </div>
+
+    <!-- 月度总览卡片 -->
+    <div class="card summary-card">
+      <div class="summary-label">本月支出</div>
+      <div class="summary-amount" id="dashboard-total">¥0.00</div>
+      <div class="budget-bar-container" id="budget-bar-container">
+        <div class="budget-bar-label">
+          <span>预算</span>
+          <span id="budget-ratio">0%</span>
+        </div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill" id="budget-bar-fill"></div>
+        </div>
+        <div class="budget-bar-values">
+          <span id="budget-spent">已花 ¥0</span>
+          <span id="budget-total">预算 ¥0</span>
+        </div>
+      </div>
+      <button class="btn-set-budget" id="btn-set-budget">⚙️ 设置预算</button>
+    </div>
+
+    <!-- 饼图卡片 -->
+    <div class="card chart-card">
+      <div class="card-title">支出分类占比</div>
+      <div class="chart-wrapper">
+        <canvas id="pie-chart"></canvas>
+      </div>
+      <div class="chart-empty" id="chart-empty">本月暂无支出记录</div>
+    </div>
+
+    <!-- 分类预算卡片 -->
+    <div class="card category-budgets-card">
+      <div class="card-title">分类预算</div>
+      <div class="category-budget-list" id="category-budget-list">
+        <!-- 动态渲染 -->
+      </div>
+      <div class="category-budget-empty" id="category-budget-empty">暂无数据</div>
+    </div>
+  </div>
+
+  <!-- ========== 记账 Tab ========== -->
+  <div id="tab-add" class="tab-content">
+    <!-- 步骤指示器 -->
+    <div class="add-steps" id="add-steps">
+      <div class="step-dot active" data-step="1"></div>
+      <div class="step-line"></div>
+      <div class="step-dot" data-step="2"></div>
+      <div class="step-line"></div>
+      <div class="step-dot" data-step="3"></div>
+      <div class="step-line"></div>
+      <div class="step-dot" data-step="4"></div>
+    </div>
+
+    <!-- 步骤 1：输入金额 -->
+    <div class="add-step active" id="add-step-1">
+      <div class="add-header">
+        <button class="btn-date-picker" id="btn-date-picker">
+          <span id="add-date-label">今天</span>
+          <span class="arrow">▼</span>
+        </button>
+      </div>
+      <div class="amount-display" id="amount-display">¥0.00</div>
+      <div class="numpad" id="numpad">
+        <button class="numpad-btn" data-key="7">7</button>
+        <button class="numpad-btn" data-key="8">8</button>
+        <button class="numpad-btn" data-key="9">9</button>
+        <button class="numpad-btn numpad-dot" data-key=".">.</button>
+
+        <button class="numpad-btn" data-key="4">4</button>
+        <button class="numpad-btn" data-key="5">5</button>
+        <button class="numpad-btn" data-key="6">6</button>
+        <button class="numpad-btn numpad-zero" data-key="0">0</button>
+
+        <button class="numpad-btn" data-key="1">1</button>
+        <button class="numpad-btn" data-key="2">2</button>
+        <button class="numpad-btn" data-key="3">3</button>
+        <button class="numpad-btn numpad-del" data-key="del">⌫</button>
+      </div>
+      <button class="btn-step-next" id="btn-step-1-next" disabled>下一步：选择分类</button>
+    </div>
+
+    <!-- 步骤 2：选择分类 -->
+    <div class="add-step" id="add-step-2">
+      <div class="step-preview">
+        <span class="step-preview-amount" id="step2-amount">¥0.00</span>
+      </div>
+      <div class="category-grid" id="category-grid">
+        <!-- 动态渲染 -->
+      </div>
+      <div class="step-actions">
+        <button class="btn-step-prev" id="btn-step-2-prev">上一步</button>
+      </div>
+    </div>
+
+    <!-- 步骤 3：添加备注（可选） -->
+    <div class="add-step" id="add-step-3">
+      <div class="step-preview">
+        <span class="step-preview-amount" id="step3-amount">¥0.00</span>
+        <span class="step-preview-cat" id="step3-category"></span>
+      </div>
+      <div class="note-area-add">
+        <label class="note-label">添加备注（可选）</label>
+        <input type="text" class="note-input-add" id="note-input-add" placeholder="例如：食堂午餐" maxlength="30">
+      </div>
+      <div class="step-actions">
+        <button class="btn-step-prev" id="btn-step-3-prev">上一步</button>
+        <button class="btn-step-skip" id="btn-step-3-skip">继续</button>
+      </div>
+    </div>
+
+    <!-- 步骤 4：确认记账 -->
+    <div class="add-step" id="add-step-4">
+      <div class="confirm-card card">
+        <div class="confirm-amount" id="confirm-amount">¥0.00</div>
+        <div class="confirm-detail">
+          <span class="confirm-cat" id="confirm-category"></span>
+          <span class="confirm-date" id="confirm-date"></span>
+        </div>
+        <div class="confirm-note" id="confirm-note"></div>
+      </div>
+      <div class="step-actions">
+        <button class="btn-step-prev" id="btn-step-4-prev">上一步</button>
+        <button class="btn-step-confirm" id="btn-step-4-confirm">确认记账</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 账单 Tab ========== -->
+  <div id="tab-bills" class="tab-content">
+    <!-- 筛选栏 -->
+    <div class="bills-filter">
+      <button id="bills-month-picker" class="filter-btn">
+        <span id="bills-month-label">2026年8月</span>
+        <span class="arrow">▼</span>
+      </button>
+      <select id="bills-category-filter" class="filter-select">
+        <option value="all">全部分类</option>
+      </select>
+    </div>
+
+    <!-- 账单列表 -->
+    <div class="bills-list" id="bills-list">
+      <!-- 动态渲染 -->
+    </div>
+    <div class="bills-empty" id="bills-empty">还没有记账记录</div>
+  </div>
+
+  <!-- ========== 底部 Tab 导航 ========== -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="dashboard">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">仪表盘</span>
+    </button>
+    <button class="tab-btn tab-btn-add" data-tab="add">
+      <span class="tab-icon">＋</span>
+      <span class="tab-label">记账</span>
+    </button>
+    <button class="tab-btn" data-tab="bills">
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">账单</span>
+    </button>
+  </nav>
+
+  <!-- ========== 预算设置弹窗 ========== -->
+  <div class="modal-overlay hidden" id="budget-modal">
+    <div class="modal card">
+      <div class="modal-header">
+        <h3>设置预算</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>月度总预算</label>
+          <input type="number" id="budget-total-input" placeholder="例如 2000" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>分类预算（选填，不填则不限制）</label>
+          <div id="budget-category-inputs">
+            <!-- 动态渲染 -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" id="btn-save-budget">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Toast 提示 ========== -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- ========== 删除确认弹窗 ========== -->
+  <div class="modal-overlay hidden" id="confirm-modal">
+    <div class="modal card modal-sm">
+      <div class="modal-body" style="text-align:center;">
+        <p id="confirm-message">确定删除这条记录吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-confirm-cancel">取消</button>
+        <button class="btn-danger" id="btn-confirm-ok">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 月份选择器弹窗 ========== -->
+  <div class="modal-overlay hidden" id="month-picker-modal">
+    <div class="modal card month-picker-card">
+      <div class="month-picker-header">
+        <button class="picker-nav" id="mp-year-prev">◀</button>
+        <span class="month-picker-year" id="mp-year-label">2026年</span>
+        <button class="picker-nav" id="mp-year-next">▶</button>
+      </div>
+      <div class="month-picker-grid" id="month-picker-grid">
+        <!-- 动态渲染 12 个月 -->
+      </div>
+      <div class="month-picker-footer">
+        <button class="btn-today" id="mp-today">今天</button>
+        <button class="btn-secondary" id="mp-close">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 日期选择器弹窗 ========== -->
+  <div class="modal-overlay hidden" id="date-picker-modal">
+    <div class="modal card date-picker-card">
+      <div class="date-picker-header">
+        <button class="picker-nav" id="dp-month-prev">◀</button>
+        <span class="date-picker-month" id="dp-month-label">2026年8月</span>
+        <button class="picker-nav" id="dp-month-next">▶</button>
+      </div>
+      <div class="date-picker-weekdays">
+        <span>日</span><span>一</span><span>二</span><span>三</span>
+        <span>四</span><span>五</span><span>六</span>
+      </div>
+      <div class="date-picker-grid" id="date-picker-grid">
+        <!-- 动态渲染 -->
+      </div>
+      <div class="date-picker-footer">
+        <button class="btn-today" id="dp-today">今天</button>
+        <button class="btn-secondary" id="dp-close">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- 应用脚本 -->
+  <script src="js/storage.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
