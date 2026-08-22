@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>张雪峰 - 个人名片</title>
+  <style>
+    :root {
+      /* 背景 */
+      --bg-primary: #e8d9f5;
+      --bg-secondary: #d4c0e8;
+
+      /* 主色 - 嘴唇发绀紫 */
+      --accent: #6C4DA0;
+      --accent-dark: #4a3373;
+
+      /* 像素硬边框与阴影 */
+      --line: #3a2a55;
+      --shadow: 4px 4px 0 0 var(--line);
+
+      /* 卡片 */
+      --card-bg: #ffffff;
+
+      /* 文字 */
+      --text-primary: #2d1b4e;
+      --text-secondary: #5a4478;
+
+      /* 标签 */
+      --tag-bg: #6C4DA0;
+      --tag-text: #ffffff;
+
+      /* 头像 */
+      --avatar-bg: #6C4DA0;
+      --avatar-text: #ffffff;
+
+      /* 按钮 */
+      --btn-bg: #6C4DA0;
+      --btn-text: #ffffff;
+
+      /* 过渡 */
+      --transition-speed: 0.15s;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #120b1e;
+      --bg-secondary: #0d0816;
+
+      --accent: #9170C8;
+      --accent-dark: #2c1d45;
+
+      --line: #9170C8;
+      --shadow: 4px 4px 0 0 var(--line);
+
+      --card-bg: #1e1530;
+
+      --text-primary: #e0d8f0;
+      --text-secondary: #b8a7d8;
+
+      --tag-bg: #6C4DA0;
+      --tag-text: #ffffff;
+
+      --avatar-bg: #6C4DA0;
+      --avatar-text: #ffffff;
+
+      --btn-bg: #9170C8;
+      --btn-text: #120b1e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Courier New", "SimSun", monospace;
+      image-rendering: pixelated;
+      background-color: var(--bg-primary);
+      background-image:
+        linear-gradient(var(--bg-primary) 48%, var(--bg-secondary) 50%, var(--bg-primary) 52%);
+      background-size: 100% 8px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: background-color var(--transition-speed) ease;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: var(--card-bg);
+      border: 3px solid var(--line);
+      box-shadow: 6px 6px 0 0 var(--line);
+      padding: 52px 36px 36px;
+      text-align: center;
+      transition:
+        background var(--transition-speed) ease,
+        border-color var(--transition-speed) ease,
+        box-shadow var(--transition-speed) ease;
+    }
+
+    /* 切换按钮 */
+    .theme-toggle {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 2px solid var(--line);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 0 var(--line);
+      transition:
+        background var(--transition-speed) ease,
+        color var(--transition-speed) ease,
+        transform 0.05s ease,
+        box-shadow 0.05s ease;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      filter: brightness(1.1);
+    }
+
+    .theme-toggle:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 0 var(--line);
+    }
+
+    /* 头像 */
+    .avatar {
+      width: 88px;
+      height: 88px;
+      background: var(--avatar-bg);
+      color: var(--avatar-text);
+      border: 3px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: bold;
+      margin: 0 auto 20px;
+      box-shadow: 4px 4px 0 0 var(--line);
+      transition:
+        background var(--transition-speed) ease,
+        border-color var(--transition-speed) ease;
+    }
+
+    /* 昵称 */
+    .nickname {
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 var(--bg-secondary);
+      transition: color var(--transition-speed) ease;
+    }
+
+    /* 一句话介绍 */
+    .intro {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.5;
+      transition: color var(--transition-speed) ease;
+    }
+
+    /* 座右铭 */
+    .motto {
+      display: inline-block;
+      margin-bottom: 24px;
+      padding: 8px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      background: var(--card-bg);
+      border: 2px solid var(--line);
+      box-shadow: 3px 3px 0 0 var(--line);
+      transition:
+        background var(--transition-speed) ease,
+        color var(--transition-speed) ease,
+        border-color var(--transition-speed) ease;
+    }
+
+    /* 分割线 */
+    .divider {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+      margin: 0 auto 24px;
+    }
+
+    .divider span {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      transition: background var(--transition-speed) ease;
+    }
+
+    /* 兴趣标签 */
+    .interests {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .interest {
+      padding: 12px 14px;
+      background: var(--tag-bg);
+      border: 2px solid var(--line);
+      box-shadow: 3px 3px 0 0 var(--line);
+      transition:
+        background var(--transition-speed) ease,
+        border-color var(--transition-speed) ease;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border: 2px solid var(--line);
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      transition:
+        background var(--transition-speed) ease,
+        color var(--transition-speed) ease,
+        border-color var(--transition-speed) ease;
+    }
+
+    .story {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--tag-text);
+      transition: color var(--transition-speed) ease;
+    }
+
+    /* 响应式 */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px;
+      }
+
+      .card {
+        padding: 44px 20px 28px;
+      }
+
+      .nickname {
+        font-size: 22px;
+      }
+
+      .avatar {
+        width: 72px;
+        height: 72px;
+        font-size: 30px;
+      }
+
+      .theme-toggle {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <button class="theme-toggle" id="themeToggle" aria-label="切换夜间模式">
+      <span class="icon">🌙</span>
+      <span class="label">夜间模式</span>
+    </button>
+
+    <div class="avatar">张</div>
+    <h1 class="nickname">张雪峰</h1>
+    <p class="intro">你的最强高考志愿辅导师</p>
+    <p class="motto">劝人学医，天打雷劈；劝人学法，千刀万剐</p>
+    <div class="divider">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="interests">
+      <div class="interest">
+        <span class="tag">雪碧</span>
+        <p class="story">高考前夜他紧张得睡不着，一口气灌下三瓶雪碧。结果第二天考场上，他一边答题一边打嗝，监考老师憋笑憋出了内伤。</p>
+      </div>
+      <div class="interest">
+        <span class="tag">巧乐兹</span>
+        <p class="story">辅导学生志愿时，他总爱啃巧乐兹找灵感。一次灵感没来，反而把巧克力脆皮滴在志愿表上，学生惊呼："老师，这所大学我非报不可！"</p>
+      </div>
+      <div class="interest">
+        <span class="tag">跑步</span>
+        <p class="story">你跑不过我你信吗？</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = toggleBtn.querySelector('.icon');
+    const label = toggleBtn.querySelector('.label');
+
+    toggleBtn.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+
+      if (next === 'dark') {
+        icon.textContent = '☀️';
+        label.textContent = '日间模式';
+        toggleBtn.setAttribute('aria-label', '切换日间模式');
+      } else {
+        icon.textContent = '🌙';
+        label.textContent = '夜间模式';
+        toggleBtn.setAttribute('aria-label', '切换夜间模式');
+      }
+    });
+  </script>
+</body>
+</html>
