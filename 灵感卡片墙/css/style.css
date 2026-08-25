@@ -298,8 +298,6 @@ body {
 
 .card {
   flex-shrink: 0;
-  width: var(--card-width);
-  height: var(--card-height);
   border-radius: var(--card-rounded);
   padding: var(--space-md);
   position: relative;
@@ -334,7 +332,6 @@ body {
   border-color: var(--app-border-hover);
   overflow: visible;
   height: auto;
-  min-height: var(--card-height);
 }
 
 .card:hover .card__actions {
@@ -349,6 +346,11 @@ body {
 
 .card:hover .card__body {
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.card:hover .card__body::-webkit-scrollbar {
+  display: none;
 }
 
 /* 卡片拖拽状态 */
@@ -688,125 +690,17 @@ body {
   color: var(--app-text);
 }
 
-/* ============================================
-   Gradient Editor — 渐变编辑器
-   ============================================ */
-
-.gradient-editor {
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: var(--rounded-md);
-  padding: var(--space-sm);
-  border: 1px solid var(--app-border);
-}
-
-.gradient-editor__toggle {
-  display: flex;
-  gap: 0;
-  margin-bottom: var(--space-sm);
-  border-radius: var(--rounded-sm);
-  overflow: hidden;
-  border: 1px solid var(--app-border);
-}
-
-.gradient-editor__btn {
-  flex: 1;
-  padding: 6px var(--space-sm);
-  font: var(--text-caption);
-  font-family: var(--font-code);
-  background: transparent;
-  border: none;
-  color: var(--app-text-soft);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.gradient-editor__btn--active {
-  background: var(--app-accent-dim);
-  color: var(--app-accent);
-}
-
-.gradient-editor__colors {
-  display: flex;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-xs);
-}
-
-.gradient-editor__color {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  flex: 1;
-}
-
-.gradient-editor__color label {
-  font: var(--text-caption);
-  font-family: var(--font-code);
-  color: var(--app-text-muted);
-}
-
-.form-color {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--rounded-md);
-  border: 2px solid var(--app-border);
-  cursor: pointer;
-  padding: 2px;
-  background: transparent;
-}
-
-.form-color::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.form-color::-webkit-color-swatch {
-  border-radius: var(--rounded-xs);
-  border: none;
-}
-
-.gradient-editor__angle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font: var(--text-caption);
-  font-family: var(--font-code);
-  color: var(--app-text-soft);
-}
-
-.form-range {
-  flex: 1;
-  height: 4px;
-  -webkit-appearance: none;
-  appearance: none;
-  background: rgba(250, 249, 245, 0.1);
-  border-radius: var(--rounded-xs);
-  outline: none;
-  cursor: pointer;
-}
-
-.form-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--rounded-full);
-  background: var(--app-accent);
-  border: 2px solid var(--app-bg);
-  cursor: pointer;
-}
-
-.form-range::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: var(--rounded-full);
-  background: var(--app-accent);
-  border: 2px solid var(--app-bg);
-  cursor: pointer;
-}
-
 .form-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   gap: var(--space-xs);
   margin-top: var(--modal-padding);
+}
+
+.form-actions__right {
+  display: flex;
+  gap: var(--space-xs);
 }
 
 /* ============================================
@@ -838,8 +732,6 @@ body {
 
 @media (max-width: 768px) {
   :root {
-    --card-width: 240px;
-    --card-height: 170px;
     --header-height: 56px;
   }
 
@@ -919,10 +811,6 @@ body {
 }
 
 @media (max-width: 480px) {
-  :root {
-    --card-width: 200px;
-    --card-height: 150px;
-  }
 
   .card {
     padding: var(--space-xs);
@@ -935,11 +823,6 @@ body {
   .card__content {
     font-size: 0.688rem;
     -webkit-line-clamp: 2;
-  }
-
-  .gradient-editor__colors {
-    flex-direction: column;
-    gap: var(--space-xs);
   }
 }
 

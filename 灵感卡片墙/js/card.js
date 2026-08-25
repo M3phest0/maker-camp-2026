@@ -9,7 +9,6 @@ const CardManager = (() => {
    */
   function createCard(data) {
     const cards = Store.getCards();
-    const config = Store.getConfig();
 
     const now = new Date().toISOString();
     const card = {
@@ -18,8 +17,9 @@ const CardManager = (() => {
       content: data.content || '',
       source: data.source || '',
       category: data.category || '灵感',
-      gradient: data.gradient || { ...config.defaultGradient },
       order: cards.length,
+      width: 220 + Math.floor(Math.random() * 121),
+      height: 140 + Math.floor(Math.random() * 81),
       createdAt: now,
       updatedAt: now,
     };
@@ -47,7 +47,6 @@ const CardManager = (() => {
       content: data.content ?? cards[idx].content,
       source: data.source ?? cards[idx].source,
       category: data.category ?? cards[idx].category,
-      gradient: data.gradient ?? cards[idx].gradient,
       updatedAt: new Date().toISOString(),
     };
 
@@ -108,12 +107,7 @@ const CardManager = (() => {
    * 获取卡片渐变 CSS 值
    */
   function getCardBackground(card) {
-    const g = card.gradient;
-    if (!g) return '';
-    if (g.type === 'solid') {
-      return g.color1 || '#181715';
-    }
-    return `linear-gradient(${g.angle || 135}deg, ${g.color1 || '#181715'}, ${g.color2 || '#252320'})`;
+    return 'linear-gradient(135deg, #181715, #252320)';
   }
 
   return { createCard, updateCard, deleteCard, getCardById, getAllCards, updateOrder, getCardBackground };

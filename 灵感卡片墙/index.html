@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/design-tokens.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/design-tokens.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
@@ -99,32 +99,12 @@
             <option value="备忘">备忘</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">背景颜色</label>
-          <div class="gradient-editor">
-            <div class="gradient-editor__toggle">
-              <button type="button" class="gradient-editor__btn gradient-editor__btn--active" data-type="solid">纯色</button>
-              <button type="button" class="gradient-editor__btn" data-type="gradient">渐变</button>
-            </div>
-            <div class="gradient-editor__colors">
-              <div class="gradient-editor__color">
-                <input type="color" id="formColor1" class="form-color" value="#1a1a2e">
-                <label for="formColor1">颜色1</label>
-              </div>
-              <div class="gradient-editor__color gradient-editor__color--secondary" id="gradientColor2Group">
-                <input type="color" id="formColor2" class="form-color" value="#16213e">
-                <label for="formColor2">颜色2</label>
-              </div>
-            </div>
-            <div class="gradient-editor__angle" id="gradientAngleGroup">
-              <label for="formAngle">角度: <span id="angleValue">135</span>°</label>
-              <input type="range" id="formAngle" class="form-range" min="0" max="360" value="135">
-            </div>
-          </div>
-        </div>
         <div class="form-actions">
-          <button type="button" class="btn btn--ghost" id="btnCancelForm">取消</button>
-          <button type="submit" class="btn btn--primary">保存</button>
+          <button type="button" class="btn btn--danger" id="btnDeleteCard" style="display:none">删除</button>
+          <div class="form-actions__right">
+            <button type="button" class="btn btn--ghost" id="btnCancelForm">取消</button>
+            <button type="submit" class="btn btn--primary">保存</button>
+          </div>
         </div>
       </form>
     </div>
@@ -169,13 +149,13 @@
   <!-- 隐藏的文件输入用于导出下载 -->
   <a id="exportLink" style="display:none" download="灵感卡片墙_备份.json"></a>
 
-  <script src="js/utils.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/card.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/drag.js"></script>
-  <script src="js/carousel.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/store.js?v=3"></script>
+  <script src="js/card.js?v=3"></script>
+  <script src="js/search.js?v=3"></script>
+  <script src="js/drag.js?v=3"></script>
+  <script src="js/carousel.js?v=3"></script>
+  <script src="js/ui.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

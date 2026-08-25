@@ -29,13 +29,8 @@ const UI = (() => {
       formContent: document.getElementById('formContent'),
       formSource: document.getElementById('formSource'),
       formCategory: document.getElementById('formCategory'),
-      formColor1: document.getElementById('formColor1'),
-      formColor2: document.getElementById('formColor2'),
-      formAngle: document.getElementById('formAngle'),
-      angleValue: document.getElementById('angleValue'),
-      gradientColor2Group: document.getElementById('gradientColor2Group'),
-      gradientAngleGroup: document.getElementById('gradientAngleGroup'),
       modalFormTitle: document.getElementById('modalFormTitle'),
+      btnDeleteCard: document.getElementById('btnDeleteCard'),
       // 导入
       importFileInput: document.getElementById('importFileInput'),
       importPreview: document.getElementById('importPreview'),
@@ -49,7 +44,7 @@ const UI = (() => {
    * @param {Array} cards - 卡片数组
    * @param {string} keyword - 搜索关键词（用于高亮）
    */
-  function renderCards(cards, keyword) {
+  function renderCards(cards, keyword, scrollToId) {
     const track = els.carouselTrack;
     if (!track) return;
 
@@ -63,7 +58,10 @@ const UI = (() => {
 
     hideEmptyState();
 
-    const shouldScroll = Carousel.needsScroll(cards.length);
+    // 空分类切换回来时 track 引用可能已被 destroy 清空，重新绑定
+    Carousel.init(track, Carousel.getSpeed());
+
+    const shouldScroll = Carousel.needsScroll(cards);
 
     // 渲染卡片 HTML
     const renderSet = () => {
@@ -77,11 +75,7 @@ const UI = (() => {
           <div class="card"
                data-id="${Utils.escapeHtml(card.id)}"
                draggable="true"
-               style="--card-bg-override: ${Utils.escapeHtml(bg)}">
-            <div class="card__actions">
-              <button class="card__action-btn card__action-btn--edit" data-action="edit" data-id="${Utils.escapeHtml(card.id)}" title="编辑">✎</button>
-              <button class="card__action-btn card__action-btn--delete" data-action="delete" data-id="${Utils.escapeHtml(card.id)}" title="删除">✕</button>
-            </div>
+               style="--card-bg-override: ${Utils.escapeHtml(bg)}; width: ${card.width || 280}px; height: ${card.height || 180}px">
             <span class="card__category">${Utils.escapeHtml(card.category)}</span>
             <h3 class="card__title">${titleHtml}</h3>
             <div class="card__body">
@@ -100,6 +94,11 @@ const UI = (() => {
 
     // 更新传送带动画
     Carousel.updateAnimation(shouldScroll);
+
+    // 滚动到指定卡片
+    if (scrollToId) {
+      scrollToCard(scrollToId);
+    }
   }
 
   /**
@@ -181,15 +180,7 @@ const UI = (() => {
     resetForm();
     els.modalFormTitle.textContent = '新建卡片';
     els.formCardId.value = '';
-
-    // 设置默认渐变
-    const config = Store.getConfig();
-    const dg = config.defaultGradient;
-    els.formColor1.value = dg.color1 || '#181715';
-    els.formColor2.value = dg.color2 || '#252320';
-    els.formAngle.value = dg.angle || 135;
-    els.angleValue.textContent = dg.angle || 135;
-    setGradientType(dg.type || 'gradient');
+    els.btnDeleteCard.style.display = 'none';
 
     showModal(els.modalForm);
     els.formTitle.focus();
@@ -203,19 +194,11 @@ const UI = (() => {
     resetForm();
     els.modalFormTitle.textContent = '编辑卡片';
     els.formCardId.value = card.id;
+    els.btnDeleteCard.style.display = '';
     els.formTitle.value = card.title || '';
     els.formContent.value = card.content || '';
     els.formSource.value = card.source || '';
     els.formCategory.value = card.category || '灵感';
-
-    const g = card.gradient;
-    if (g) {
-      els.formColor1.value = g.color1 || '#181715';
-      els.formColor2.value = g.color2 || '#252320';
-      els.formAngle.value = g.angle || 135;
-      els.angleValue.textContent = g.angle || 135;
-      setGradientType(g.type || 'gradient');
-    }
 
     showModal(els.modalForm);
     els.formTitle.focus();
@@ -238,31 +221,7 @@ const UI = (() => {
       content: els.formContent.value.trim(),
       source: els.formSource.value.trim(),
       category: els.formCategory.value,
-      gradient: {
-        type: els.gradientColor2Group.style.display === 'none' ? 'solid' : 'gradient',
-        color1: els.formColor1.value,
-        color2: els.gradientColor2Group.style.display === 'none' ? els.formColor1.value : els.formColor2.value,
-        angle: parseInt(els.formAngle.value) || 135,
-      },
     };
-  }
-
-  /**
-   * 设置渐变类型
-   */
-  function setGradientType(type) {
-    const buttons = els.modalForm?.querySelectorAll('.gradient-editor__btn');
-    buttons?.forEach(btn => {
-      btn.classList.toggle('gradient-editor__btn--active', btn.dataset.type === type);
-    });
-
-    if (type === 'solid') {
-      els.gradientColor2Group.style.display = 'none';
-      els.gradientAngleGroup.style.display = 'none';
-    } else {
-      els.gradientColor2Group.style.display = '';
-      els.gradientAngleGroup.style.display = '';
-    }
   }
 
   /* ========== 删除确认 ========== */
@@ -313,6 +272,24 @@ const UI = (() => {
     URL.revokeObjectURL(url);
   }
 
+  /* ========== 滚动定位 ========== */
+
+  function scrollToCard(cardId) {
+    if (!cardId) return;
+    requestAnimationFrame(() => {
+      const card = document.querySelector(`.card[data-id="${cardId}"]`);
+      if (!card) return;
+      const container = document.getElementById('carouselContainer');
+      if (!container) return;
+
+      container.style.overflowX = 'auto';
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      setTimeout(() => {
+        container.style.overflowX = '';
+      }, 600);
+    });
+  }
+
   return {
     cacheDom,
     renderCards,
@@ -326,7 +303,6 @@ const UI = (() => {
     showNewCardForm,
     showEditCardForm,
     getFormData,
-    setGradientType,
     showDeleteConfirm,
     getPendingDeleteId,
     clearPendingDelete,

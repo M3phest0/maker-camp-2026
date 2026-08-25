@@ -19,24 +19,23 @@ const Carousel = (() => {
   }
 
   /**
-   * 判断卡片是否需要滚动（原始卡片总宽度是否超过容器宽度）
+   * 判断卡片是否需要滚动（卡片总宽度是否超过容器宽度）
+   * @param {Array} cards - 卡片数组（含 width 字段）
    */
-  function needsScroll(cardCount) {
-    if (!track || cardCount <= 0) return false;
+  function needsScroll(cards) {
+    if (!track || !cards || cards.length <= 0) return false;
 
     const container = track.parentElement;
     if (!container) return false;
 
     const containerWidth = container.clientWidth;
-    const cardWidth = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--card-width').trim()) || 280;
-
-    // 从 track 的 computed style 读取 gap 和 padding
     const trackStyle = getComputedStyle(track);
     const gap = parseInt(trackStyle.columnGap) || parseInt(trackStyle.gap) || 20;
     const paddingLeft = parseInt(trackStyle.paddingLeft) || 0;
 
-    // 卡片实际占用宽度 = 卡片宽度 × 数量 + 间距 × (数量 - 1) + 左padding
-    const totalWidth = cardWidth * cardCount + gap * (cardCount - 1) + paddingLeft;
+    // 按每张卡片的实际宽度求和
+    const totalWidth = cards.reduce((sum, c) => sum + (c.width || 280), 0)
+      + gap * (cards.length - 1) + paddingLeft;
     return totalWidth >= containerWidth;
   }
 
@@ -65,17 +64,18 @@ const Carousel = (() => {
       return;
     }
 
-    // 计算原始卡片总宽度（卡片被复制了2份，除以2）
-    const totalCards = cards.length / 2;
+    // 计算原始卡片总宽度（卡片被复制了2份，取前一半求和）
+    const totalCards = Math.floor(cards.length / 2);
     if (totalCards === 0) return;
 
-    const firstCard = cards[0];
-    const cardWidth = firstCard.offsetWidth;
     const trackStyle = getComputedStyle(track);
     const gap = parseInt(trackStyle.columnGap) || parseInt(trackStyle.gap) || 20;
 
-    const itemWidth = cardWidth + gap;
-    const totalWidth = itemWidth * totalCards;
+    let totalWidth = 0;
+    for (let i = 0; i < totalCards; i++) {
+      totalWidth += cards[i].offsetWidth + gap;
+    }
+    totalWidth -= gap; // 最后一个卡片不需要尾部间距
 
     animationDuration = Math.max(totalWidth / speed, 5);
 
@@ -95,6 +95,7 @@ const Carousel = (() => {
   function pause() {
     if (!track || !isScrolling) return;
     isPaused = true;
+    track.style.animationPlayState = 'paused';
     track.classList.add('carousel-track--paused');
   }
 
@@ -104,6 +105,7 @@ const Carousel = (() => {
   function resume() {
     if (!track || !isScrolling) return;
     isPaused = false;
+    track.style.animationPlayState = 'running';
     track.classList.remove('carousel-track--paused');
   }
 

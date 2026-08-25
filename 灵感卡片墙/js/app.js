@@ -41,10 +41,10 @@ const App = (() => {
   /**
    * 刷新卡片渲染
    */
-  function refreshCards() {
+  function refreshCards(scrollToId) {
     const allCards = CardManager.getAllCards();
     const filtered = SearchManager.filterCards(allCards, currentKeyword, currentCategory);
-    UI.renderCards(filtered, currentKeyword);
+    UI.renderCards(filtered, currentKeyword, scrollToId);
   }
 
   /**
@@ -77,16 +77,10 @@ const App = (() => {
       if (e.target === els.modalForm) UI.hideModal(els.modalForm);
     });
 
-    // 渐变类型切换
-    els.modalForm.querySelectorAll('.gradient-editor__btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        UI.setGradientType(btn.dataset.type);
-      });
-    });
-
-    // 角度滑块实时更新
-    els.formAngle.addEventListener('input', () => {
-      els.angleValue.textContent = els.formAngle.value;
+    // 编辑表单中的删除按钮
+    document.getElementById('btnDeleteCard').addEventListener('click', () => {
+      const id = els.formCardId.value;
+      if (id) UI.showDeleteConfirm(id);
     });
 
     // 删除确认
@@ -117,20 +111,13 @@ const App = (() => {
       }
     });
 
-    // 卡片上的编辑/删除按钮（事件委托）
+    // 卡片点击打开编辑（事件委托，排除拖拽）
     els.carouselTrack.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      e.stopPropagation();
-      const action = btn.dataset.action;
-      const id = btn.dataset.id;
-
-      if (action === 'edit') {
-        const card = CardManager.getCardById(id);
-        if (card) UI.showEditCardForm(card);
-      } else if (action === 'delete') {
-        UI.showDeleteConfirm(id);
-      }
+      const card = e.target.closest('.card');
+      if (!card) return;
+      const id = card.dataset.id;
+      const cardData = CardManager.getCardById(id);
+      if (cardData) UI.showEditCardForm(cardData);
     });
 
     // 搜索输入
@@ -158,15 +145,17 @@ const App = (() => {
       refreshCards();
     });
 
-    // 卡片悬停暂停/恢复
-    els.carouselTrack.addEventListener('mouseenter', (e) => {
+    // 卡片悬停暂停/恢复（mouseover/mouseout 冒泡，支持事件委托）
+    els.carouselTrack.addEventListener('mouseover', (e) => {
       const card = e.target.closest('.card');
       if (card) Carousel.pause();
     });
 
-    els.carouselTrack.addEventListener('mouseleave', (e) => {
+    els.carouselTrack.addEventListener('mouseout', (e) => {
       const card = e.target.closest('.card');
-      if (card) Carousel.resume();
+      if (card && !card.contains(e.relatedTarget)) {
+        Carousel.resume();
+      }
     });
 
     // 导入
@@ -225,15 +214,16 @@ const App = (() => {
       return;
     }
 
-    const cardId = els.formCardId.value;
-    if (cardId) {
-      CardManager.updateCard(cardId, data);
+    let editedId = els.formCardId.value;
+    if (editedId) {
+      CardManager.updateCard(editedId, data);
     } else {
-      CardManager.createCard(data);
+      const newCard = CardManager.createCard(data);
+      if (newCard) editedId = newCard.id;
     }
 
     UI.hideModal(els.modalForm);
-    refreshCards();
+    refreshCards(editedId);
   }
 
   /**
