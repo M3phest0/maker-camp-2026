@@ -1,0 +1,248 @@
+/* ============================================
+   design-tokens.css
+   来源: DESIGN-claude.md (Anthropic Claude Design System)
+   所有组件样式必须引用此文件中的 token
+   禁止在任何组件样式中使用硬编码值
+   ============================================ */
+
+:root {
+  /* ========================================
+     Colors — 品牌色板
+     ======================================== */
+
+  /* 品牌主色 Coral */
+  --color-primary:          #cc785c;
+  --color-primary-active:   #a9583e;
+  --color-primary-disabled: #e6dfd8;
+
+  /* 文本色 */
+  --color-ink:              #141413;
+  --color-body:             #3d3d3a;
+  --color-body-strong:      #252523;
+  --color-muted:            #6c6a64;
+  --color-muted-soft:       #8e8b82;
+
+  /* 描边色 */
+  --color-hairline:         #e6dfd8;
+  --color-hairline-soft:    #ebe6df;
+
+  /* 亮色表面 (Cream canvas) */
+  --color-canvas:            #faf9f5;
+  --color-surface-soft:      #f5f0e8;
+  --color-surface-card:      #efe9de;
+  --color-surface-cream-strong: #e8e0d2;
+
+  /* 暗色表面 (Dark navy) */
+  --color-surface-dark:            #181715;
+  --color-surface-dark-elevated:   #252320;
+  --color-surface-dark-soft:       #1f1e1b;
+
+  /* 反色文本 */
+  --color-on-primary:   #ffffff;
+  --color-on-dark:      #faf9f5;
+  --color-on-dark-soft: #a09d96;
+
+  /* 辅助强调色 */
+  --color-accent-teal:  #5db8a6;
+  --color-accent-amber: #e8a55a;
+
+  /* 语义色 */
+  --color-success: #5db872;
+  --color-warning: #d4a017;
+  --color-error:   #c64545;
+
+  /* ========================================
+     本工具暗色主题适配
+     将亮色 surface 映射到暗色，保持 token 引用
+     ======================================== */
+
+  /* 页面底色 → 暗色表面 */
+  --app-bg:               var(--color-surface-dark);
+  /* 面板/卡片底色 → 暗色提升表面 */
+  --app-surface:          var(--color-surface-dark-elevated);
+  /* 次级表面 → 暗色软表面 */
+  --app-surface-soft:     var(--color-surface-dark-soft);
+  /* 主文字色 → 暗色表面上文字 */
+  --app-text:             var(--color-on-dark);
+  /* 次文字色 → 暗色表面上柔和文字 */
+  --app-text-soft:        var(--color-on-dark-soft);
+  /* 三级文字色 */
+  --app-text-muted:       #6e6b64;
+  /* 边框色 → 暗色表面上分隔 */
+  --app-border:           rgba(250, 249, 245, 0.1);
+  --app-border-hover:     rgba(250, 249, 245, 0.18);
+  /* 强调色 → Coral */
+  --app-accent:           var(--color-primary);
+  --app-accent-dim:       rgba(204, 120, 92, 0.15);
+  /* 搜索高亮 */
+  --app-highlight:        var(--color-accent-amber);
+  --app-highlight-dim:    rgba(232, 165, 90, 0.3);
+  /* 危险色 */
+  --app-danger:           var(--color-error);
+  --app-danger-dim:       rgba(198, 69, 69, 0.15);
+  /* 成功色 */
+  --app-success:          var(--color-success);
+
+  /* ========================================
+     Typography — 字体层级
+     ======================================== */
+
+  /* 字体族 */
+  --font-display:   "Cormorant Garamond", "EB Garamond", "Tiempos Headline", "Copernicus", Garamond, "Times New Roman", serif;
+  --font-body:      "Inter", "StyreneB", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-code:      "JetBrains Mono", "Cascadia Code", "Fira Code", "Consolas", ui-monospace, monospace;
+
+  /* 字号 + 行高 + 字间距 */
+  --text-display-xl:  400 64px/1.05  var(--font-display);
+  --text-display-lg:  400 48px/1.1   var(--font-display);
+  --text-display-md:  400 36px/1.15  var(--font-display);
+  --text-display-sm:  400 28px/1.2   var(--font-display);
+  --text-title-lg:    500 22px/1.3   var(--font-body);
+  --text-title-md:    500 18px/1.4   var(--font-body);
+  --text-title-sm:    500 16px/1.4   var(--font-body);
+  --text-body-md:     400 16px/1.55  var(--font-body);
+  --text-body-sm:     400 14px/1.55  var(--font-body);
+  --text-caption:     500 13px/1.4   var(--font-body);
+  --text-caption-upper: 500 12px/1.4 var(--font-body);
+  --text-code:        400 14px/1.6   var(--font-code);
+  --text-button:      500 14px/1     var(--font-body);
+  --text-nav-link:    500 14px/1.4   var(--font-body);
+
+  /* 字间距 token */
+  --tracking-display-xl: -1.5px;
+  --tracking-display-lg: -1px;
+  --tracking-display-md: -0.5px;
+  --tracking-display-sm: -0.3px;
+  --tracking-caption-upper: 1.5px;
+
+  /* ========================================
+     Spacing — 间距系统 (base: 4px)
+     ======================================== */
+  --space-xxs: 4px;
+  --space-xs:  8px;
+  --space-sm:  12px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  32px;
+  --space-xxl: 48px;
+  --space-section: 96px;
+
+  /* ========================================
+     Rounded — 圆角系统
+     ======================================== */
+  --rounded-xs:   4px;
+  --rounded-sm:   6px;
+  --rounded-md:   8px;
+  --rounded-lg:   12px;
+  --rounded-xl:   16px;
+  --rounded-pill: 9999px;
+  --rounded-full: 9999px;
+
+  /* ========================================
+     Components — 组件级 token
+     ======================================== */
+
+  /* button-primary */
+  --btn-primary-bg:        var(--color-primary);
+  --btn-primary-text:      var(--color-on-primary);
+  --btn-primary-font:      var(--text-button);
+  --btn-primary-rounded:   var(--rounded-md);
+  --btn-primary-padding:   12px 20px;
+  --btn-primary-height:    40px;
+  --btn-primary-active-bg: var(--color-primary-active);
+
+  /* button-primary-disabled */
+  --btn-primary-disabled-bg:   var(--color-primary-disabled);
+  --btn-primary-disabled-text: var(--color-muted);
+
+  /* button-secondary (on-dark 适配) */
+  --btn-secondary-bg:      var(--color-surface-dark-elevated);
+  --btn-secondary-text:    var(--color-on-dark);
+  --btn-secondary-font:    var(--text-button);
+  --btn-secondary-rounded: var(--rounded-md);
+  --btn-secondary-padding: 8px 16px;
+
+  /* button-text-link */
+  --btn-text-link-bg:   transparent;
+  --btn-text-link-text: var(--color-on-dark);
+  --btn-text-link-font: var(--text-button);
+
+  /* button-icon-circular */
+  --btn-icon-bg:      var(--color-surface-dark-elevated);
+  --btn-icon-text:    var(--color-on-dark);
+  --btn-icon-rounded: var(--rounded-full);
+  --btn-icon-size:    36px;
+
+  /* text-link */
+  --link-text:  var(--color-primary);
+  --link-font:  var(--text-body-md);
+
+  /* text-input */
+  --input-bg:          var(--color-surface-dark-soft);
+  --input-text:        var(--color-on-dark);
+  --input-font:        var(--text-code);
+  --input-rounded:     var(--rounded-md);
+  --input-padding:     10px 14px;
+  --input-height:      40px;
+  --input-border:      var(--app-border);
+  --input-focus-border: var(--color-primary);
+  --input-placeholder: var(--app-text-muted);
+
+  /* category-tab */
+  --tab-bg:             transparent;
+  --tab-text:           var(--app-text-soft);
+  --tab-font:           var(--text-nav-link);
+  --tab-padding:        8px 14px;
+  --tab-rounded:        var(--rounded-md);
+  --tab-active-bg:      var(--color-surface-dark-elevated);
+  --tab-active-text:    var(--color-on-dark);
+
+  /* badge-pill */
+  --badge-bg:       var(--color-surface-dark-elevated);
+  --badge-text:     var(--color-on-dark);
+  --badge-font:     var(--text-caption);
+  --badge-rounded:  var(--rounded-pill);
+  --badge-padding:  4px 12px;
+
+  /* badge-coral */
+  --badge-coral-bg:   var(--color-primary);
+  --badge-coral-text: var(--color-on-primary);
+  --badge-coral-font: var(--text-caption-upper);
+
+  /* card (适配 product-mockup-card-dark + feature-card) */
+  --card-bg:         var(--color-surface-dark-elevated);
+  --card-text:       var(--color-on-dark);
+  --card-text-soft:  var(--color-on-dark-soft);
+  --card-rounded:    var(--rounded-lg);
+  --card-padding:    var(--space-xl);
+  --card-border:     var(--app-border);
+  --card-shadow:     0 8px 32px rgba(0, 0, 0, 0.3);
+
+  /* modal */
+  --modal-bg:         var(--color-surface-dark-elevated);
+  --modal-text:       var(--color-on-dark);
+  --modal-rounded:    var(--rounded-lg);
+  --modal-padding:    20px;
+  --modal-overlay-bg: rgba(0, 0, 0, 0.6);
+
+  /* header / top-nav */
+  --header-bg:      var(--color-surface-dark);
+  --header-text:    var(--color-on-dark);
+  --header-height:  64px;
+  --header-font:    var(--text-nav-link);
+
+  /* footer */
+  --footer-bg:      var(--color-surface-dark);
+  --footer-text:    var(--color-on-dark-soft);
+  --footer-height:  48px;
+  --footer-font:    var(--text-body-sm);
+
+  /* glassmorphism 参数 (基于 token 色值) */
+  --glass-bg:     rgba(37, 35, 32, 0.5);
+  --glass-blur:   16px;
+  --glass-border: var(--app-border);
+
+  /* 传送带卡片尺寸 */
+  --card-width:  280px;
+  --card-height: 200px;
+}

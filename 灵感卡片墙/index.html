@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>灵感卡片墙</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 扫描线背景 -->
+  <div class="scanlines"></div>
+
+  <!-- 顶部栏 -->
+  <header class="header">
+    <h1 class="header__title">灵感卡片墙</h1>
+    <div class="header__controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-box__input" placeholder="搜索标题、正文、来源..." autocomplete="off">
+        <button id="clearSearch" class="search-box__clear" title="清除搜索">&times;</button>
+      </div>
+      <button id="btnNew" class="btn btn--primary">+ 新建</button>
+      <button id="btnImport" class="btn btn--ghost" title="导入 JSON">导入</button>
+      <button id="btnExport" class="btn btn--ghost" title="导出 JSON">导出</button>
+    </div>
+  </header>
+
+  <!-- 分类筛选 -->
+  <nav class="category-filter" id="categoryFilter">
+    <button class="category-filter__item category-filter__item--active" data-category="all">全部</button>
+    <button class="category-filter__item" data-category="灵感">灵感</button>
+    <button class="category-filter__item" data-category="语录">语录</button>
+    <button class="category-filter__item" data-category="想法">想法</button>
+    <button class="category-filter__item" data-category="备忘">备忘</button>
+  </nav>
+
+  <!-- 传送带区域 -->
+  <main class="carousel-container" id="carouselContainer">
+    <div class="carousel-track" id="carouselTrack">
+      <!-- 卡片由 JS 动态渲染 -->
+    </div>
+  </main>
+
+  <!-- 空状态 -->
+  <div class="empty-state" id="emptyState">
+    <div class="empty-state__icon">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+        <rect x="8" y="8" width="28" height="28" rx="4" stroke="#cc785c" stroke-width="2" fill="rgba(204,120,92,0.1)"/>
+        <rect x="44" y="8" width="28" height="28" rx="4" stroke="#cc785c" stroke-width="2" fill="rgba(204,120,92,0.1)"/>
+        <rect x="8" y="44" width="28" height="28" rx="4" stroke="#cc785c" stroke-width="2" fill="rgba(204,120,92,0.1)"/>
+        <rect x="44" y="44" width="28" height="28" rx="4" stroke="#cc785c" stroke-width="2" fill="rgba(204,120,92,0.1)"/>
+        <line x1="16" y1="20" x2="28" y2="20" stroke="#cc785c" stroke-width="2"/>
+        <line x1="16" y1="26" x2="24" y2="26" stroke="#cc785c" stroke-width="2"/>
+        <line x1="52" y1="20" x2="64" y2="20" stroke="#cc785c" stroke-width="2"/>
+        <line x1="16" y1="56" x2="28" y2="56" stroke="#cc785c" stroke-width="2"/>
+        <line x1="52" y1="56" x2="64" y2="56" stroke="#cc785c" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="empty-state__text">还没有灵感卡片</p>
+    <p class="empty-state__hint">点击「+ 新建」开始记录你的灵感吧</p>
+  </div>
+
+  <!-- 底部栏 -->
+  <footer class="footer" id="footer">
+    <span class="footer__count" id="cardCount">共 0 张卡片</span>
+  </footer>
+
+  <!-- 卡片表单弹窗 -->
+  <div class="modal-overlay" id="modalForm">
+    <div class="modal glass-panel">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modalFormTitle">新建卡片</h2>
+        <button class="modal__close" id="btnCloseForm">&times;</button>
+      </div>
+      <form class="modal__body" id="cardForm">
+        <input type="hidden" id="formCardId">
+        <div class="form-group">
+          <label class="form-label" for="formTitle">标题 <span class="form-required">*</span></label>
+          <input type="text" id="formTitle" class="form-input" placeholder="输入卡片标题" required maxlength="60">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="formContent">正文 <span class="form-required">*</span></label>
+          <textarea id="formContent" class="form-textarea" placeholder="写下你的灵感、语录或想法..." required rows="4" maxlength="500"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="formSource">来源</label>
+          <input type="text" id="formSource" class="form-input" placeholder="出处，如书名、人名、链接" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="formCategory">分类</label>
+          <select id="formCategory" class="form-select">
+            <option value="灵感">灵感</option>
+            <option value="语录">语录</option>
+            <option value="想法">想法</option>
+            <option value="备忘">备忘</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">背景颜色</label>
+          <div class="gradient-editor">
+            <div class="gradient-editor__toggle">
+              <button type="button" class="gradient-editor__btn gradient-editor__btn--active" data-type="solid">纯色</button>
+              <button type="button" class="gradient-editor__btn" data-type="gradient">渐变</button>
+            </div>
+            <div class="gradient-editor__colors">
+              <div class="gradient-editor__color">
+                <input type="color" id="formColor1" class="form-color" value="#1a1a2e">
+                <label for="formColor1">颜色1</label>
+              </div>
+              <div class="gradient-editor__color gradient-editor__color--secondary" id="gradientColor2Group">
+                <input type="color" id="formColor2" class="form-color" value="#16213e">
+                <label for="formColor2">颜色2</label>
+              </div>
+            </div>
+            <div class="gradient-editor__angle" id="gradientAngleGroup">
+              <label for="formAngle">角度: <span id="angleValue">135</span>°</label>
+              <input type="range" id="formAngle" class="form-range" min="0" max="360" value="135">
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" id="btnCancelForm">取消</button>
+          <button type="submit" class="btn btn--primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 删除确认弹窗 -->
+  <div class="modal-overlay" id="modalDelete">
+    <div class="modal modal--small glass-panel">
+      <div class="modal__header">
+        <h2 class="modal__title">确认删除</h2>
+        <button class="modal__close" id="btnCloseDelete">&times;</button>
+      </div>
+      <div class="modal__body">
+        <p class="modal__text">确定要删除这张卡片吗？此操作不可撤销。</p>
+        <div class="form-actions">
+          <button type="button" class="btn btn--ghost" id="btnCancelDelete">取消</button>
+          <button type="button" class="btn btn--danger" id="btnConfirmDelete">确认删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入弹窗 -->
+  <div class="modal-overlay" id="modalImport">
+    <div class="modal modal--small glass-panel">
+      <div class="modal__header">
+        <h2 class="modal__title">导入数据</h2>
+        <button class="modal__close" id="btnCloseImport">&times;</button>
+      </div>
+      <div class="modal__body">
+        <p class="modal__text">选择 JSON 文件导入卡片数据</p>
+        <input type="file" id="importFileInput" class="form-input" accept=".json">
+        <p class="modal__hint" id="importPreview"></p>
+        <div class="form-actions" id="importActions" style="display:none">
+          <button type="button" class="btn btn--ghost" id="btnImportMerge">合并导入</button>
+          <button type="button" class="btn btn--primary" id="btnImportReplace">替换导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐藏的文件输入用于导出下载 -->
+  <a id="exportLink" style="display:none" download="灵感卡片墙_备份.json"></a>
+
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/drag.js"></script>
+  <script src="js/carousel.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
