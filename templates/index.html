@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>共享树洞 · 留言墙</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="page">
+        <header class="hero">
+            <h1 class="hero-title">共享树洞</h1>
+            <p class="hero-sub">留下一句话，放进墙里</p>
+        </header>
+
+        <div class="notice" id="notice" role="alert" hidden></div>
+
+        <section class="composer">
+            <form id="addForm" class="composer-form">
+                <input
+                    type="text"
+                    id="textInput"
+                    class="composer-input"
+                    name="text"
+                    maxlength="200"
+                    placeholder="说点什么……"
+                    autocomplete="off"
+                >
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <span class="btn-label">投递</span>
+                </button>
+            </form>
+        </section>
+
+        <main class="wall" id="wall" aria-live="polite"></main>
+
+        <div class="state" id="state" hidden></div>
+
+        <footer class="foot">
+            <span class="foot-mark">◆</span>
+            <span class="foot-text">所有卡片都长在墙上，关闭浏览器也不会走丢</span>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
