@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2eee5">
+  <title>校园时间簿 · 手动实践版</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="paper-noise" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="返回时间轴顶部">
+      <span class="brand-mark">刻</span>
+      <span><strong>校园时间簿</strong><small>CHRONICLE · MANUAL EDITION</small></span>
+    </a>
+    <button class="primary-button" id="new-event-button" type="button"><span>＋</span> 创建新事项</button>
+  </header>
+
+  <main class="page-shell">
+    <section class="hero" aria-label="今日概览">
+      <div class="today-card">
+        <span class="today-label">TODAY</span>
+        <strong id="today-day">21</strong>
+        <span id="today-meta">八月 · 星期五</span>
+        <i></i>
+        <p id="next-event-copy">正在读取你的下一项安排…</p>
+      </div>
+    </section>
+
+    <section class="summary-strip" aria-label="事项统计">
+      <div><span>待办</span><strong id="count-pending">0</strong></div>
+      <div><span>进行中</span><strong id="count-ongoing">0</strong></div>
+      <div><span>已完成 / 结束</span><strong id="count-ended">0</strong></div>
+      <div><span>时间待确认</span><strong id="count-incomplete">0</strong></div>
+    </section>
+
+    <section class="workspace">
+      <div class="workspace-head">
+        <div>
+          <p class="section-index">01 / YOUR SCHEDULE</p>
+          <h2>事项总览</h2>
+        </div>
+        <div class="view-switch" role="group" aria-label="切换视图">
+          <button class="view-button is-active" data-view="timeline" type="button">时间轴</button>
+          <button class="view-button" data-view="calendar" type="button">日历</button>
+        </div>
+      </div>
+
+      <div class="control-bar">
+        <label class="search-field">
+          <span>⌕</span>
+          <input id="search-input" type="search" placeholder="搜索标题、地点或备注">
+        </label>
+        <label class="filter-field">
+          <span>优先级</span>
+          <select id="priority-filter">
+            <option value="all">全部</option>
+            <option value="high">高</option>
+            <option value="medium">中</option>
+            <option value="low">低</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="timeline-view" class="view-panel">
+        <section class="timeline-section is-featured">
+          <header><span class="section-number">01</span><div><p>UP NEXT</p><h3>即将发生</h3></div><b id="badge-upcoming">0</b></header>
+          <div id="upcoming-list" class="event-list timeline-list"></div>
+        </section>
+        <div class="status-grid">
+          <section class="timeline-section ongoing-section">
+            <header><span class="section-number">02</span><div><p>IN PROGRESS</p><h3>正在进行</h3></div><b id="badge-ongoing">0</b></header>
+            <div id="ongoing-list" class="event-list"></div>
+          </section>
+          <section class="timeline-section incomplete-section">
+            <header><span class="section-number">03</span><div><p>CHECK TIME</p><h3>时间待确认</h3></div><b id="badge-incomplete">0</b></header>
+            <div id="incomplete-list" class="event-list"></div>
+          </section>
+        </div>
+        <section class="timeline-section ended-section">
+          <header><span class="section-number">04</span><div><p>ARCHIVE</p><h3>已完成与已结束</h3></div><b id="badge-ended">0</b></header>
+          <div id="ended-list" class="event-list archive-list"></div>
+        </section>
+      </div>
+
+      <div id="calendar-view" class="view-panel" hidden>
+        <div class="calendar-toolbar">
+          <button id="previous-month" class="icon-button" type="button" aria-label="上个月">←</button>
+          <h3 id="calendar-title">2026 年 8 月</h3>
+          <button id="next-month" class="icon-button" type="button" aria-label="下个月">→</button>
+          <button id="today-button" class="text-button" type="button">回到今天</button>
+        </div>
+        <div class="calendar-layout">
+          <div class="calendar-board">
+            <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+          </div>
+          <aside class="day-agenda">
+            <p class="section-index">SELECTED DAY</p>
+            <h3 id="agenda-title">选择一个日期</h3>
+            <div id="agenda-list" class="event-list"></div>
+            <button id="agenda-add-button" class="secondary-button" type="button">＋ 在这一天新建事项</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="event-dialog" class="dialog-backdrop" hidden>
+    <section class="event-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <header class="dialog-head">
+        <div><p class="section-index">EVENT EDITOR</p><h2 id="dialog-title">新建事项</h2></div>
+        <button id="dialog-close" class="close-button" type="button" aria-label="关闭">×</button>
+      </header>
+      <form id="event-form">
+        <input id="event-id" type="hidden">
+        <div class="ai-block">
+          <p class="section-index">AI ASSIST</p>
+          <label class="form-field form-field-wide">
+            <span>通知内容</span>
+            <textarea id="event-notify" name="notify" maxlength="1000" rows="4" placeholder="把班级群、教务通知等文字直接粘贴到这里……"></textarea>
+          </label>
+          <button id="ai-assist-button" class="ai-assist-button" type="button">
+            <span class="ai-assist-icon" aria-hidden="true">✦</span>
+            <span class="ai-assist-text"><strong>用 AI 添加事项</strong><small>解析上方通知，自动填写下方表单</small></span>
+            <span class="ai-assist-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <label class="form-field form-field-wide"><span>事项标题 <b>*</b></span><input id="event-title" name="title" maxlength="100" required placeholder="例如：创新创业讲座"></label>
+        <div class="form-grid">
+          <label class="form-field"><span>开始时间</span><input id="event-start" name="start_time" type="datetime-local"></label>
+          <label class="form-field"><span>结束时间</span><input id="event-end" name="end_time" type="datetime-local"></label>
+          <label class="form-field"><span>地点</span><input id="event-location" name="location" maxlength="120" placeholder="教学楼、活动中心……"></label>
+          <label class="form-field"><span>优先级</span><select id="event-priority" name="priority"><option value="high">高优先级</option><option value="medium" selected>普通</option><option value="low">低优先级</option></select></label>
+        </div>
+        <label class="check-field"><input id="event-all-day" name="all_day" type="checkbox"><span>这是一个全天事项</span></label>
+        <label class="form-field form-field-wide"><span>备注</span><textarea id="event-description" name="description" maxlength="500" rows="4" placeholder="补充签到要求、需要携带的物品等"></textarea></label>
+        <p id="form-error" class="form-error" role="alert"></p>
+        <footer class="dialog-actions">
+          <button id="cancel-button" class="ghost-button" type="button">取消</button>
+          <button class="primary-button" type="submit">保存事项</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
